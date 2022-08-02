@@ -36,6 +36,7 @@ distribute-*.tar.gz
 # Other
 .cache
 .tox
+.vscode
 .*.swp
 *~
 .project

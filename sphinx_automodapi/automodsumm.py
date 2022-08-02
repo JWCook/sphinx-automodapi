@@ -122,6 +122,7 @@ class Automodsumm(Autosummary):
     option_spec['variables-only'] = flag
     option_spec['skip'] = _str_list_converter
     option_spec['allowed-package-names'] = _str_list_converter
+    option_spec['imported-members'] = flag
     option_spec['inherited-members'] = flag
     option_spec['no-inherited-members'] = flag
 
@@ -132,7 +133,8 @@ class Automodsumm(Autosummary):
         nodelist = []
 
         try:
-            localnames, fqns, objs = find_mod_objs(modname)
+            onlylocals = 'imported-members' not in self.options
+            localnames, fqns, objs = find_mod_objs(modname, onlylocals=onlylocals)
         except ImportError:
             logger.warning("Couldn't import module " + modname)
             return []
@@ -268,7 +270,9 @@ def process_automodsumm_generation(app):
             generate_automodsumm_docs(
                 lines, sfn, app=app, builder=app.builder,
                 base_path=app.srcdir,
-                inherited_members=app.config.automodsumm_inherited_members)
+                imported_members=app.config.autosummary_imported_members,
+                inherited_members=app.config.automodsumm_inherited_members,
+            )
 
 
 # _automodsummrex = re.compile(r'^(\s*)\.\. automodsumm::\s*([A-Za-z0-9_.]+)\s*'
@@ -405,6 +409,7 @@ def automodsumm_to_autosummary_lines(fn, app):
 def generate_automodsumm_docs(lines, srcfn, app=None, suffix='.rst',
                               base_path=None, builder=None,
                               template_dir=None,
+                              imported_members=True,
                               inherited_members=False):
     """
     This function is adapted from
